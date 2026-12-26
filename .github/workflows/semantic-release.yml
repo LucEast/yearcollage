@@ -9,6 +9,7 @@ jobs:
   release:
     runs-on: ubuntu-latest
     permissions:
+      actions: write # start the GoReleaser workflow
       contents: write
       issues: write
       pull-requests: write
@@ -31,6 +32,7 @@ jobs:
         run: go test ./...
 
       - name: Semantic Release
+        id: semantic
         uses: cycjimmy/semantic-release-action@v8.1.4
         with:
           extra_plugins: |
@@ -41,3 +43,12 @@ jobs:
             @semantic-release/release-notes-generator
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # Tags and releases created with GITHUB_TOKEN do not trigger other
+      # workflows; an explicit dispatch is exempt from that rule.
+      - name: Start GoReleaser
+        if: steps.semantic.outputs.new_release_published == 'true'
+        run: gh workflow run goreleaser.yml --repo "$GITHUB_REPOSITORY" --ref "$TAG"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.semantic.outputs.new_release_git_tag }}
