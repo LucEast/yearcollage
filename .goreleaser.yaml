@@ -1,3 +1,5 @@
+version: 2
+
 project_name: yearcollage
 
 before:
@@ -20,7 +22,7 @@ builds:
       - -s -w
 
 archives:
-  - builds:
+  - ids:
       - yearcollage
     name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
 
@@ -28,4 +30,4 @@ checksum:
   name_template: "checksums.txt"
 
 changelog:
-  skip: true
+  disable: true
