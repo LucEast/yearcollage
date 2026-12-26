@@ -34,3 +34,17 @@ jobs:
       # Releases are built without CGO, so the CLI must not depend on it.
       - name: Build CLI without CGO
         run: CGO_ENABLED=0 go build -o /dev/null ./cmd/yearcollage
+
+  macos-app:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version: stable
+
+      - name: Build app
+        run: scripts/macos-app.sh

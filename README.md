@@ -31,10 +31,17 @@ yearcollage --input ./bilder --output collage.jpg
 The collage is written where you run the command unless you give an absolute or different relative `--output` path.
 
 ## GUI
+Choose a folder, adjust the sliders with a live preview, then export as JPEG or PNG.
+
+- **macOS 13 or later:** download `YearCollage_<version>_macos_universal.zip` from the [releases](https://github.com/LucEast/yearcollage/releases), unzip it and move `YearCollage.app` to your Applications folder. See [the note on the macOS warning](#macos-could-not-verify-warning).
+- **Linux, Windows or from source:** run `go run ./cmd/yearcollage-gui`. This needs CGO, i.e. a C compiler (macOS: Xcode Command Line Tools) and on Linux the [Fyne prerequisites](https://docs.fyne.io/started/).
+
+### macOS "could not verify" warning
+The downloads (app and CLI) are not notarized by Apple, so macOS blocks them on first launch. If you downloaded the file from this repository's releases, choose **Done** and then **System Settings → Privacy & Security → Open Anyway**, or remove the download flag in a terminal:
 ```bash
-go run ./cmd/yearcollage-gui
+xattr -dr com.apple.quarantine /Applications/YearCollage.app
 ```
-Choose a folder, adjust the sliders with a live preview, then export as JPEG or PNG. Building needs CGO, i.e. a C compiler (macOS: Xcode Command Line Tools) and on Linux the [Fyne prerequisites](https://docs.fyne.io/started/). Releases currently contain only the CLI.
+For the CLI, use the path of the unpacked `yearcollage` file instead.
 
 ## Flags
 | Flag (short) | Default | Description |
