@@ -1,3 +1,11 @@
+## [0.1.3](https://github.com/LucEast/yearcollage/compare/v0.1.2...v0.1.3) (2026-12-26)
+
+
+### Bug Fixes
+
+* **deps:** update module github.com/spf13/pflag to v1.1.0 ([acfeda3](https://github.com/LucEast/yearcollage/commit/acfeda390378798b1c00ff5558c087e3863fb044))
+* **deps:** update module golang.org/x/image to v0.49.0 ([2a4fca6](https://github.com/LucEast/yearcollage/commit/2a4fca64332d3f90836cfd38c9f2d0ff916ae04c))
+
 ## [0.1.2](https://github.com/LucEast/yearcollage/compare/v0.1.1...v0.1.2) (2025-12-27)
 
 
