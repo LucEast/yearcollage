@@ -1,3 +1,10 @@
+# [0.2.0](https://github.com/LucEast/yearcollage/compare/v0.1.3...v0.2.0) (2026-12-26)
+
+
+### Features
+
+* add Fyne GUI with live preview ([8412820](https://github.com/LucEast/yearcollage/commit/8412820f5edff7c0f87b4c02fa452c22cfc9c115))
+
 ## [0.1.3](https://github.com/LucEast/yearcollage/compare/v0.1.2...v0.1.3) (2026-12-26)
 
 
