@@ -1,3 +1,10 @@
+# [0.3.0](https://github.com/LucEast/yearcollage/compare/v0.2.0...v0.3.0) (2026-12-26)
+
+
+### Features
+
+* ship YearCollage.app for macOS in releases ([cabac34](https://github.com/LucEast/yearcollage/commit/cabac348aec5f3d94a6716607119958a819278ea))
+
 # [0.2.0](https://github.com/LucEast/yearcollage/compare/v0.1.3...v0.2.0) (2026-12-26)
 
 
