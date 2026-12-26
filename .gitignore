@@ -29,4 +29,5 @@ go.work
 AGENTS.md
 collage.jpg
 bin/
+dist/
 .DS_Store

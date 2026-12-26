@@ -21,6 +21,7 @@
 
 - `make build` — baut das Binary nach `bin/yearcollage`.
 - `make build-gui` / `make run-gui` — baut bzw. startet die Oberfläche.
+- `make macos-app` — baut `dist/YearCollage.app` samt ZIP (nur unter macOS). Bei Releases erledigt das der Job `macos-app` in `goreleaser.yml`.
 - `make run` — Beispielausführung mit Platzhaltern (`./bilder` anpassen).
 - `make fmt` — `gofmt` auf `cmd/` und `internal/`.
 - `make vet` — statische Checks.

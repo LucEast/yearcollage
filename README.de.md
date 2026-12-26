@@ -31,10 +31,17 @@ yearcollage --input ./bilder --output collage.jpg
 Die Collage wird dort abgelegt, wo du den Befehl ausfuehrst, ausser du gibst einen absoluten oder anderen relativen `--output` Pfad an.
 
 ## Oberfläche (GUI)
+Ordner wählen, Regler mit Live-Vorschau einstellen und als JPEG oder PNG exportieren.
+
+- **macOS ab Version 13:** `YearCollage_<version>_macos_universal.zip` aus den [Releases](https://github.com/LucEast/yearcollage/releases) laden, entpacken und `YearCollage.app` in den Ordner „Programme“ ziehen. Siehe [Hinweis zur macOS-Warnung](#macos-warnung-nicht-geöffnet).
+- **Linux, Windows oder aus dem Quellcode:** `go run ./cmd/yearcollage-gui` ausführen. Dafür wird CGO gebraucht, also ein C-Compiler (macOS: Xcode Command Line Tools) und unter Linux die [Fyne-Voraussetzungen](https://docs.fyne.io/started/).
+
+### macOS-Warnung „nicht geöffnet“
+Die Downloads (App und CLI) sind nicht von Apple notarisiert, deshalb blockiert macOS sie beim ersten Start. Stammt die Datei aus den Releases dieses Repositorys, auf **Fertig** klicken und dann **Systemeinstellungen → Datenschutz & Sicherheit → Dennoch öffnen** wählen, oder die Download-Markierung im Terminal entfernen:
 ```bash
-go run ./cmd/yearcollage-gui
+xattr -dr com.apple.quarantine /Applications/YearCollage.app
 ```
-Ordner wählen, Regler mit Live-Vorschau einstellen und als JPEG oder PNG exportieren. Zum Bauen wird CGO gebraucht, also ein C-Compiler (macOS: Xcode Command Line Tools) und unter Linux die [Fyne-Voraussetzungen](https://docs.fyne.io/started/). Releases enthalten derzeit nur die CLI.
+Für die CLI stattdessen den Pfad der entpackten Datei `yearcollage` angeben.
 
 ## Flags
 | Flag (Kurz) | Default | Beschreibung |

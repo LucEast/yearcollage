@@ -38,3 +38,29 @@ jobs:
           args: release --clean
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # The GUI needs CGO and Apple's tools, so it is built on macOS and added to
+  # the release that GoReleaser filled.
+  macos-app:
+    needs: goreleaser
+    runs-on: macos-latest
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version: stable
+
+      - name: Build app
+        run: scripts/macos-app.sh "$TAG"
+
+      - name: Upload to release
+        run: gh release upload "$TAG" dist/YearCollage_*.zip --clobber
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
