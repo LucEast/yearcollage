@@ -24,6 +24,10 @@ jobs:
         with:
           go-version: stable
 
+      # Fyne (GUI) needs CGO with the OpenGL and X11/Wayland headers.
+      - name: Install GUI build dependencies
+        run: sudo apt-get update && sudo apt-get install -y gcc pkg-config libgl1-mesa-dev xorg-dev libxkbcommon-dev libwayland-dev
+
       - name: Run tests
         run: go test ./...
 

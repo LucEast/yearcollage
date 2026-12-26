@@ -3,6 +3,7 @@
 ## Architektur & Paketaufteilung
 
 - `cmd/yearcollage/`: Einstieg, CLI-Flags, ruft `app.Run` auf.
+- `cmd/yearcollage-gui/`: Fyne-Oberfläche (braucht CGO), nutzt dieselbe Pipeline wie die CLI.
 - `internal/app/`: Orchestrierung (Input validieren, Images sammeln, sortieren, Aspect parsen, später Canvas/Output).
 - `internal/aspect/`: Parsing von Seitenverhältnissen (`"3:2"` → `1.5`).
 - `internal/collect/`: Rekursive Discovery erlaubter Bilddateien; Filter auf Extensions.
@@ -19,6 +20,7 @@
 ## Build- & Test-Workflow
 
 - `make build` — baut das Binary nach `bin/yearcollage`.
+- `make build-gui` / `make run-gui` — baut bzw. startet die Oberfläche.
 - `make run` — Beispielausführung mit Platzhaltern (`./bilder` anpassen).
 - `make fmt` — `gofmt` auf `cmd/` und `internal/`.
 - `make vet` — statische Checks.

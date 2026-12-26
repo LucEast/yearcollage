@@ -1,6 +1,10 @@
 package app
 
-import "fmt"
+import (
+	"fmt"
+	"slices"
+	"strings"
+)
 
 // Config holds all CLI parameters.
 type Config struct {
@@ -27,10 +31,8 @@ func (c Config) Validate() error {
 	if c.Columns < 0 {
 		return fmt.Errorf("columns must not be negative")
 	}
-	switch c.SortMode {
-	case "", "time", "name", "exif":
-	default:
-		return fmt.Errorf("invalid sort mode %q (use \"time\", \"name\", or \"exif\")", c.SortMode)
+	if c.SortMode != "" && !slices.Contains(SortModes, c.SortMode) {
+		return fmt.Errorf("invalid sort mode %q (use one of: %s)", c.SortMode, strings.Join(SortModes, ", "))
 	}
 	return nil
 }

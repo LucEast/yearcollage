@@ -1,0 +1,36 @@
+name: Test
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version: stable
+
+      # Fyne (GUI) needs CGO with the OpenGL and X11/Wayland headers.
+      - name: Install GUI build dependencies
+        run: sudo apt-get update && sudo apt-get install -y gcc pkg-config libgl1-mesa-dev xorg-dev libxkbcommon-dev libwayland-dev
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Run tests
+        run: go test ./...
+
+      - name: Build GUI
+        run: go build -o /dev/null ./cmd/yearcollage-gui
+
+      # Releases are built without CGO, so the CLI must not depend on it.
+      - name: Build CLI without CGO
+        run: CGO_ENABLED=0 go build -o /dev/null ./cmd/yearcollage
