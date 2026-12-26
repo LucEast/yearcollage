@@ -1,6 +1,7 @@
 package app
 
 import (
+	"context"
 	"fmt"
 	"image"
 	"image/jpeg"
@@ -10,7 +11,6 @@ import (
 	"math"
 	"os"
 	"path/filepath"
-	"sort"
 	"strings"
 	"time"
 
@@ -18,9 +18,6 @@ import (
 	_ "golang.org/x/image/webp"
 
 	"github.com/rwcarlsen/goexif/exif"
-
-	"github.com/luceast/yearcollage/internal/aspect"
-	"github.com/luceast/yearcollage/internal/collect"
 )
 
 // Run orchestrates the YearCollage workflow (collect → sort → process → compose).
@@ -31,113 +28,46 @@ func Run(cfg Config) error {
 		return err
 	}
 
-	// Ensure the input path exists before walking it.
-	info, err := os.Stat(cfg.InputDir)
+	paths, err := findImages(cfg.InputDir)
 	if err != nil {
-		return fmt.Errorf("stat input dir %q: %w", cfg.InputDir, err)
-	}
-	if !info.IsDir() {
-		return fmt.Errorf("input path %q is not a directory", cfg.InputDir)
-	}
-
-	// Collect supported image files recursively.
-	imagePaths, err := collect.Images(cfg.InputDir)
-	if err != nil {
-		return fmt.Errorf("collect images: %w", err)
-	}
-	if len(imagePaths) == 0 {
-		return fmt.Errorf("no images found in %q", cfg.InputDir)
-	}
-
-	imagePaths = sortImages(imagePaths, cfg.SortMode)
-
-	log.Printf("Found %d images in %s", len(imagePaths), cfg.InputDir)
-	for i, p := range imagePaths {
-		if i >= 10 {
-			log.Printf("... and %d more", len(imagePaths)-10)
-			break
-		}
-		log.Printf("  %s", p)
-	}
-
-	columns := cfg.Columns
-	var tileRatio float64
-
-	if cfg.CollageAspect != "" {
-		collageRatio, err := aspect.Parse(cfg.CollageAspect)
-		if err != nil {
-			return fmt.Errorf("invalid collage-aspect %q: %w", cfg.CollageAspect, err)
-		}
-		// When a collage aspect is provided we compute a column count that best
-		// matches the overall shape and derive the tile aspect from it.
-		columns = pickColumnsForCollage(len(imagePaths), collageRatio)
-		if columns <= 0 {
-			return fmt.Errorf("computed columns is non-positive")
-		}
-		rows := (len(imagePaths) + columns - 1) / columns
-		tileRatio = collageRatio * float64(rows) / float64(columns)
-		log.Printf("Collage aspect %s -> columns=%d, rows=%d, tile-aspect=%.4f (tile-aspect flag ignored)", cfg.CollageAspect, columns, rows, tileRatio)
-	} else {
-		ratio, err := aspect.Parse(cfg.TileAspect)
-		if err != nil {
-			return fmt.Errorf("invalid tile-aspect %q: %w", cfg.TileAspect, err)
-		}
-		tileRatio = ratio
-		log.Printf("Tile aspect %s (from flag)", cfg.TileAspect)
-	}
-
-	tileWidth := cfg.TileWidth
-	// Scale tile height from width so we always respect the intended ratio,
-	// even when tileRatio came from collage-aspect inference.
-	tileHeight := int(math.Round(float64(tileWidth) / tileRatio))
-	if tileHeight <= 0 {
-		return fmt.Errorf("computed tile height is non-positive; check tile/collage aspect")
-	}
-
-	rows := (len(imagePaths) + columns - 1) / columns
-	canvasWidth := tileWidth * columns
-	canvasHeight := tileHeight * rows
-	canvas := image.NewRGBA(image.Rect(0, 0, canvasWidth, canvasHeight))
-
-	for idx, path := range imagePaths {
-		f, err := os.Open(path)
-		if err != nil {
-			return fmt.Errorf("open image %q: %w", path, err)
-		}
-
-		// Read the orientation before decoding so we can rewind and reuse the
-		// same file handle for the actual pixel data.
-		orientation := imageOrientation(f)
-		if _, err := f.Seek(0, io.SeekStart); err != nil {
-			_ = f.Close()
-			return fmt.Errorf("rewind image %q: %w", path, err)
-		}
-
-		img, _, err := image.Decode(f)
-		_ = f.Close()
-		if err != nil {
-			return fmt.Errorf("decode image %q: %w", path, err)
-		}
-
-		img = normalizeOrientation(img, orientation)
-
-		// Trim the photo so it fits the target aspect without stretching.
-		cropped := cropToAspect(img, tileRatio)
-
-		dst := image.NewRGBA(image.Rect(0, 0, tileWidth, tileHeight))
-		draw.ApproxBiLinear.Scale(dst, dst.Bounds(), cropped, cropped.Bounds(), draw.Over, nil)
-
-		col := idx % columns
-		row := idx / columns
-		offset := image.Pt(col*tileWidth, row*tileHeight)
-		draw.Draw(canvas, image.Rectangle{Min: offset, Max: offset.Add(dst.Bounds().Size())}, dst, image.Point{}, draw.Src)
-	}
-
-	if err := saveImage(cfg.Output, canvas); err != nil {
 		return err
 	}
 
-	log.Printf("Saved collage to %s (%dx%d)", cfg.Output, canvasWidth, canvasHeight)
+	photos := make([]Photo, len(paths))
+	for i, p := range paths {
+		photos[i] = Photo{Path: p, ModTime: modTimeOrZero(p)}
+		// Parsing EXIF is slow, so only do it when the order depends on it.
+		if strings.HasPrefix(cfg.SortMode, "exif") {
+			photos[i].TakenAt = exifTime(p)
+		}
+	}
+	photos = SortPhotos(photos, cfg.SortMode)
+
+	log.Printf("Found %d images in %s", len(photos), cfg.InputDir)
+	for i, p := range photos {
+		if i >= 10 {
+			log.Printf("... and %d more", len(photos)-10)
+			break
+		}
+		log.Printf("  %s", p.Path)
+	}
+
+	layout, err := ComputeLayout(len(photos), cfg)
+	if err != nil {
+		return err
+	}
+	if cfg.CollageAspect != "" {
+		log.Printf("Collage aspect %s -> columns=%d, rows=%d, tile-aspect=%.4f (tile-aspect flag ignored)", cfg.CollageAspect, layout.Columns, layout.Rows, layout.TileRatio)
+	} else {
+		log.Printf("Tile aspect %s (from flag)", cfg.TileAspect)
+	}
+
+	if err := Export(context.Background(), photos, layout, cfg.Output, nil); err != nil {
+		return err
+	}
+
+	size := layout.Size()
+	log.Printf("Saved collage to %s (%dx%d)", cfg.Output, size.X, size.Y)
 	return nil
 }
 
@@ -237,52 +167,6 @@ func clampInt(v, min, max int) int {
 		return max
 	}
 	return v
-}
-
-// sortImages orders image paths according to the chosen sort mode.
-func sortImages(paths []string, mode string) []string {
-	switch mode {
-	case "", "time":
-		sort.Slice(paths, func(i, j int) bool {
-			infoI, errI := os.Stat(paths[i])
-			if errI != nil {
-				log.Printf("warn: stat %q: %v", paths[i], errI)
-				return false
-			}
-			infoJ, errJ := os.Stat(paths[j])
-			if errJ != nil {
-				log.Printf("warn: stat %q: %v", paths[j], errJ)
-				return true
-			}
-			return infoI.ModTime().Before(infoJ.ModTime())
-		})
-	case "name":
-		sort.Strings(paths)
-	case "exif":
-		type item struct {
-			path string
-			ts   time.Time
-		}
-		items := make([]item, 0, len(paths))
-		for _, p := range paths {
-			t := exifTime(p)
-			items = append(items, item{path: p, ts: t})
-		}
-		sort.Slice(items, func(i, j int) bool {
-			if items[i].ts.Equal(items[j].ts) {
-				return items[i].path < items[j].path
-			}
-			return items[i].ts.Before(items[j].ts)
-		})
-		paths = paths[:0]
-		for _, it := range items {
-			paths = append(paths, it.path)
-		}
-	default:
-		log.Printf("warn: unknown sort mode %q, falling back to time", mode)
-		return sortImages(paths, "time")
-	}
-	return paths
 }
 
 // imageOrientation extracts the EXIF orientation flag and returns a value between

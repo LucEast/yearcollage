@@ -19,7 +19,7 @@ func main() {
 	flag.IntVarP(&cfg.TileWidth, "tile-width", "w", 400, "Tile width in pixels")
 	flag.IntVarP(&cfg.Columns, "columns", "c", 20, "Number of columns in the collage grid")
 	flag.StringVarP(&cfg.CollageAspect, "collage-aspect", "r", "", "Target aspect ratio for the final collage (overrides -columns if set)")
-	flag.StringVarP(&cfg.SortMode, "sort", "s", "time", "Sort images by: time (file mod time), name (alphabetical), or exif (DateTimeOriginal/DateTimeDigitized)")
+	flag.StringVarP(&cfg.SortMode, "sort", "s", "time", "Sort images by: time (file mod time), name (alphabetical), or exif (DateTimeOriginal/DateTimeDigitized); append -desc to reverse")
 
 	flag.Parse()
 

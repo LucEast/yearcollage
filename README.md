@@ -21,45 +21,51 @@ YearCollage is a Go CLI that turns a folder of photos into a single collage imag
 
 ## Install
 - Go 1.20+ recommended
-- Build: `go build -o yearcollage .`
-- Run without building: `go run . -input ./photos -output collage.jpg`
+- Build: `go build -o yearcollage ./cmd/yearcollage`
+- Run without building: `go run ./cmd/yearcollage --input ./photos --output collage.jpg`
 
 ## Quickstart
 ```bash
-yearcollage -input ./bilder -output collage.jpg
+yearcollage --input ./bilder --output collage.jpg
 ```
-The collage is written where you run the command unless you give an absolute or different relative `-output` path.
+The collage is written where you run the command unless you give an absolute or different relative `--output` path.
+
+## GUI
+```bash
+go run ./cmd/yearcollage-gui
+```
+Choose a folder, adjust the sliders with a live preview, then export as JPEG or PNG. Building needs CGO, i.e. a C compiler (macOS: Xcode Command Line Tools) and on Linux the [Fyne prerequisites](https://docs.fyne.io/started/). Releases currently contain only the CLI.
 
 ## Flags
 | Flag (short) | Default | Description |
 | --- | --- | --- |
-| `-input`, `-i` | _required_ | Directory to scan for images (recursive). |
-| `-output`, `-o` | `collage.jpg` | Output file path (extension controls JPEG/PNG). |
-| `-tile-aspect`, `-a` | `1:1` | Aspect ratio for each tile (ignored if `-collage-aspect` is set). |
-| `-tile-width`, `-w` | `400` | Tile width in pixels. Height is derived from aspect. |
-| `-columns`, `-c` | `20` | Columns in the grid (ignored if `-collage-aspect` is set). |
-| `-collage-aspect`, `-r` | _empty_ | Target aspect ratio for the whole collage; auto-picks columns and tile aspect. |
-| `-sort`, `-s` | `time` | Sort mode: `time` (file mod time), `name` (alphabetical), `exif` (EXIF DateTime*). |
+| `--input`, `-i` | _required_ | Directory to scan for images (recursive). |
+| `--output`, `-o` | `collage.jpg` | Output file path (extension controls JPEG/PNG). |
+| `--tile-aspect`, `-a` | `1:1` | Aspect ratio for each tile (ignored if `--collage-aspect` is set). |
+| `--tile-width`, `-w` | `400` | Tile width in pixels. Height is derived from aspect. |
+| `--columns`, `-c` | `20` | Columns in the grid (ignored if `--collage-aspect` is set). |
+| `--collage-aspect`, `-r` | _empty_ | Target aspect ratio for the whole collage; auto-picks columns and tile aspect. |
+| `--sort`, `-s` | `time` | Sort mode: `time` (file mod time), `name` (alphabetical), `exif` (EXIF DateTime*). Append `-desc` to reverse. |
 
-\* For `-sort exif`, EXIF DateTimeOriginal/DateTimeDigitized/DateTime are tried; falls back to file mod time if missing.
+\* For `--sort exif`, EXIF DateTimeOriginal/DateTimeDigitized/DateTime are tried; falls back to file mod time if missing.
 
 Supported inputs: `.jpg`, `.jpeg`, `.png`, `.webp`.
 
 ## Examples
 - Fixed grid: `yearcollage -i ./bilder/2025 -o collage-2025.jpg -c 18 -w 360 -a 3:2`
-- Auto columns by collage ratio: `yearcollage -i ./bilder/urlaub -o collage-urlaub.png -collage-aspect 16:9 -w 320`
-- EXIF chronological: `yearcollage -i ./bilder -sort exif`
+- Auto columns by collage ratio: `yearcollage -i ./bilder/urlaub -o collage-urlaub.png --collage-aspect 16:9 -w 320`
+- EXIF chronological: `yearcollage -i ./bilder --sort exif`
 
 ## Notes
-- If you set `-collage-aspect`, the provided `-tile-aspect` is ignored; a tile aspect is derived to fit the target collage ratio.
+- If you set `--collage-aspect`, the provided `--tile-aspect` is ignored; a tile aspect is derived to fit the target collage ratio.
 - Images are laid out left→right, top→bottom.
-- Output format: PNG if `-output` ends with `.png`, otherwise JPEG (quality 90).
+- Output format: PNG if `--output` ends with `.png`, otherwise JPEG (quality 90).
 
 ## Development
 - Format: `gofmt -w .`
 - Lint: `go vet ./...`
 - Tests: `go test ./...`
-- Build: `go build -o yearcollage .`
+- Build: `go build -o yearcollage ./cmd/yearcollage`
 
 ## Translations
 The default README is English. Add a translated copy like `README.de.md` and link it near the top, e.g.:
